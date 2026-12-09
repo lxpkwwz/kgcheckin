@@ -1,0 +1,29 @@
+name: 自动同步上游
+
+on:
+  schedule:
+    # 每月 2 号 03:00 UTC（北京时间 11:00），等上游 1 号保活提交后再同步
+    - cron: '0 3 2 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出 fork 的 main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: 合并上游并推送
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add upstream https://github.com/develop202/kgcheckin.git
+          git fetch upstream main
+          git merge --no-edit upstream/main
+          git push origin main
